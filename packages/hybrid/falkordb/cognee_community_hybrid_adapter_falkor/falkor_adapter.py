@@ -275,6 +275,7 @@ class FalkorDBAdapter(VectorDBInterface, GraphDBInterface):
                     .replace("\n", "\\n")
                     .replace("\r", "\\r")
                     .replace("\t", "\\t")
+                    .replace(";", "\\;")
                 )
                 return f"'{escaped_value}'"
             return f"'{str(value)}'"
@@ -566,7 +567,9 @@ class FalkorDBAdapter(VectorDBInterface, GraphDBInterface):
             SET node += $properties, node.updated_at = timestamp()
             """).strip()
         for field in properties["metadata"]["index_fields"]:
-            query = query + f", node.{field}_vector = vecf32({properties[f'{field}_vector']})"
+            vector = properties.get(f"{field}_vector")
+            if vector is not None:
+                query = query + f", node.{field}_vector = vecf32({vector})"
 
         params = {"node_id": node_id, "properties": clean_properties}
 
