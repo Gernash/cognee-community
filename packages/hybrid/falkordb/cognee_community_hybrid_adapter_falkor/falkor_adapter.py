@@ -551,7 +551,7 @@ class FalkorDBAdapter(VectorDBInterface, GraphDBInterface):
             - node_id (str): Unique identifier for the node being added.
             - properties (Dict[str, Any]): A dictionary of properties associated with the node.
         """
-        node_id = str(node.id)
+        node_id = node if isinstance(node, str) else str(node.id)
         # Clean the properties - remove None values and handle special types
         clean_properties = {"id": node_id}
         for key, value in properties.items():
