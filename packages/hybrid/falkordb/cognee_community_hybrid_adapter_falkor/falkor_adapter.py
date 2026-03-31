@@ -795,9 +795,17 @@ class FalkorDBAdapter(VectorDBInterface, GraphDBInterface):
                 """,
                 {"items": params_list},
             )
-            for i, row in enumerate(result.result_set):
+            group_map: dict[tuple, object] = {}
+            for e in group:
+                key = (str(e[0]), str(e[1]), e[2])
+                group_map.setdefault(key, e)
+            seen_keys: set[tuple] = set()
+            for row in result.result_set:
                 if row[3]:  # edge_exists
-                    existing_edges.append(group[i])
+                    key = (str(row[0]), str(row[1]), row[2])
+                    if key in group_map and key not in seen_keys:
+                        existing_edges.append(group_map[key])
+                        seen_keys.add(key)
         return existing_edges
 
     async def retrieve(self, collection_name: str, data_point_ids: list[str]):
